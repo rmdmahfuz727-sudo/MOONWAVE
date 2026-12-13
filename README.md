@@ -19,12 +19,7 @@
 
 <br/>
 
-[**Download**](#download) · [**Features**](#features) · [**Contributing**](#contributing) · [**Credits**](#credits) · [**Disclaimer**](#disclaimer)
-
-<br/>
-
-<a href="https://fmhy.net/mobile#youtube-music" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/fmhy/cozy.svg" alt="Featured on FMHY" height="55"/></a>
-<a href="https://trendshift.io/repositories/177639?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-177639" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/177639" alt="MOONWAVE | Trendshift" width="250" height="55"/></a>
+[**Download**](#download) · [**Features**](#features) · [**Credits**](#credits) · [**Disclaimer**](#disclaimer)
 
 </div>
 
@@ -93,24 +88,6 @@
 
 Grab the latest APK from the [Releases](https://github.com/rmdmahfuz727-sudo/MOONWAVE/releases) page. Sideloading requires enabling "Install unknown apps" for whichever app you download it with.
 
-
-</div>
-
----
-
-<div align="center">
-
-<h1><a id="contributing"></a>Contributing</h1>
-
-We welcome contributions to MOONWAVE! Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a Pull Request.
-
-[**Contributing Guide**](CONTRIBUTING.md) · [**Code of Conduct**](CODE_OF_CONDUCT.md) · [**Maintainers**](MAINTAINERS.md) · [**Additional Docs**](ADDITIONAL.md)
-
-### Thanks to all contributors ❤
-
-<a href="https://github.com/rmdmahfuz727-sudo/MOONWAVE/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=rmdmahfuz727-sudo/MOONWAVE" />
-</a>
 
 </div>
 
