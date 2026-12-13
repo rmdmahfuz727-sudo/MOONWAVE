@@ -1,0 +1,26 @@
+<!--
+  Status-bar / notification variant of the MOONWAVE mark. The system keeps only
+  the alpha channel, so the crescent and the wave are both opaque white.
+  Source art is the 200x200 Moonwave Logo project icon, drawn into 24x24.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <group
+      android:scaleX="0.1"
+      android:scaleY="0.1"
+      android:translateX="1.1"
+      android:translateY="1.1">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M113.32 21.11A80 80 0 1 0 159.9 153.05A70 70 0 1 1 113.32 21.11Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:pathData="M78 100C88 60 104 60 114 100S140 138 148 100S164 82 172 100" />
+  </group>
+</vector>

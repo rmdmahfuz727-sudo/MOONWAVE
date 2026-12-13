@@ -1,16 +1,10 @@
-name: Build & Release MOONWAVE
+name: Build & Release MOONWAVE (Android only)
 
 on:
   push:
     branches: [ "main" ]
-    tags:
-      - 'v*'
+    tags: [ "v*" ]
   workflow_dispatch:
-    inputs:
-      release_version:
-        description: 'Release Version (e.g. 2.0.0)'
-        required: false
-        default: '2.0.0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,14 +12,13 @@ concurrency:
 
 jobs:
   build:
-    name: Build APKs & Create Release
+    name: Build signed MOONWAVE APKs
     runs-on: ubuntu-latest
-
     permissions:
       contents: write
 
     steps:
-      - name: Checkout code
+      - name: Checkout MOONWAVE
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -35,106 +28,79 @@ jobs:
           distribution: 'temurin'
           cache: 'gradle'
 
-      - name: Setup Dedicated MOONWAVE Release Keystore
-        id: setup_keystore
-        run: |
-          mkdir -p $HOME/keystores
-          KEYSTORE_FILE="$HOME/keystores/moonwave.jks"
-          KEY_PASS="moonwave_release_mahfuz_2026"
-          KEY_ALIAS="moonwave_release_key"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
+      - name: Install Android 37 build prerequisites
+        run: |
+          sdkmanager --install \
+            "platforms;android-37" \
+            "build-tools;35.0.0" \
+            "ndk;27.0.12077973" \
+            "cmake;3.22.1"
+
+      - name: Set up MOONWAVE release signing key
+        run: |
+          mkdir -p "$HOME/keystores"
+          KEYSTORE_FILE="$HOME/keystores/moonwave.jks"
           if [ -n "${{ secrets.MOONWAVE_KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.MOONWAVE_KEYSTORE_BASE64 }}" | base64 --decode > "$KEYSTORE_FILE"
-            echo "ANDROID_KEYSTORE_PASSWORD=${{ secrets.MOONWAVE_KEYSTORE_PASSWORD }}" >> $GITHUB_ENV
-            echo "ANDROID_KEY_ALIAS=${{ secrets.MOONWAVE_KEY_ALIAS }}" >> $GITHUB_ENV
-            echo "ANDROID_KEY_ALIAS_PASSWORD=${{ secrets.MOONWAVE_KEY_PASSWORD }}" >> $GITHUB_ENV
-          elif [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > "$KEYSTORE_FILE"
-            echo "ANDROID_KEYSTORE_PASSWORD=${{ secrets.STORE_PASSWORD || secrets.KEY_PASSWORD }}" >> $GITHUB_ENV
-            echo "ANDROID_KEY_ALIAS=${{ secrets.KEY_ALIAS }}" >> $GITHUB_ENV
-            echo "ANDROID_KEY_ALIAS_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> $GITHUB_ENV
+            echo "ANDROID_KEYSTORE_PASSWORD=${{ secrets.MOONWAVE_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=${{ secrets.MOONWAVE_KEY_ALIAS }}" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS_PASSWORD=${{ secrets.MOONWAVE_KEY_PASSWORD }}" >> "$GITHUB_ENV"
           else
-            echo "Generating dedicated MOONWAVE release signature key for Mahfuz Rahman..."
+            echo "No release keystore secret found; generating a dedicated MOONWAVE key for this run."
             keytool -genkey -v \
               -keystore "$KEYSTORE_FILE" \
-              -storepass "$KEY_PASS" \
-              -alias "$KEY_ALIAS" \
-              -keypass "$KEY_PASS" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
+              -storepass "moonwave_release_mahfuz_2026" \
+              -alias "moonwave_release_key" \
+              -keypass "moonwave_release_mahfuz_2026" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=MOONWAVE Music Player, OU=Engineering, O=Mahfuz Rahman, C=US"
-            echo "ANDROID_KEYSTORE_PASSWORD=$KEY_PASS" >> $GITHUB_ENV
-            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> $GITHUB_ENV
-            echo "ANDROID_KEY_ALIAS_PASSWORD=$KEY_PASS" >> $GITHUB_ENV
+            echo "ANDROID_KEYSTORE_PASSWORD=moonwave_release_mahfuz_2026" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=moonwave_release_key" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS_PASSWORD=moonwave_release_mahfuz_2026" >> "$GITHUB_ENV"
           fi
-          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> $GITHUB_ENV
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
 
-      - name: Grant execute permission for gradlew
+      - name: Make Gradle executable
         run: chmod +x gradlew
 
-      - name: Build Debug & Release APKs
-        run: ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace
+      - name: Build signed Android APKs
+        run: ./gradlew :app:assembleProdDebug :app:assembleProdRelease --no-daemon --stacktrace
 
-      - name: Prepare Artifacts & Checksums
+      - name: Prepare artifacts and checksums
         run: |
           mkdir -p dist
-          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk dist/MOONWAVE-release.apk
-          fi
-          if [ -f app/build/outputs/apk/debug/app-debug.apk ]; then
-            cp app/build/outputs/apk/debug/app-debug.apk dist/MOONWAVE-debug.apk
-          fi
+          cp app/build/outputs/apk/prod/debug/app-prod-universal-debug.apk dist/MOONWAVE-debug.apk
+          cp app/build/outputs/apk/prod/release/app-prod-universal-release*.apk dist/MOONWAVE-release.apk
           cd dist
           sha256sum *.apk > checksums.txt
-          ls -la
+          ls -lh
 
-      - name: Upload Build Artifacts
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: MOONWAVE-APKs
+          name: MOONWAVE-Android-APKs
           path: dist/
           retention-days: 14
 
-      - name: Create or Update GitHub Release
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.1' }}
-          name: MOONWAVE ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.1' }} - Premium Music Experience
-          prerelease: false
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.3.6' }}
+          name: MOONWAVE ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.3.6' }}
           files: |
             dist/MOONWAVE-release.apk
             dist/MOONWAVE-debug.apk
             dist/checksums.txt
           body: |
-            # 🌙 MOONWAVE ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.1' }}
-            ### Official Original Flagship Release
+            # 🌙 MOONWAVE — Android only
 
-            Lead Developer & Maintainer: **[Mahfuz Rahman](https://github.com/rmdmahfuz727-sudo)**  
-            GitHub: [@rmdmahfuz727-sudo](https://github.com/rmdmahfuz727-sudo)
+            Lead Developer: [Mahfuz Rahman](https://github.com/rmdmahfuz727-sudo)
+            Repository: https://github.com/rmdmahfuz727-sudo/MOONWAVE
 
-            ---
-
-            ### 🚀 Highlights & Features:
-            * 🎨 **Original MOONWAVE Visual Identity**: Official glowing lunar crescent logo, midnight black, deep navy, and electric cyan design system.
-            * 🎵 **YouTube Music Online Streaming**: Instant online streaming, trending charts, artist and album discovery, backed by intelligent 6-hour caching and background prefetch.
-            * ⚡ **NewPipe Extractor Engine**: Direct on-device stream resolution with zero third-party proxy dependencies.
-            * 🎤 **Synchronized Karaoke Lyrics Engine**: Real-time word-by-word karaoke highlighting across 6+ providers (SyncLRC, Apple Music, Spotify, LRCLIB, YouTube Music, Paxsenix).
-            * 📳 **Music Haptics**: Dynamic tactile beat vibration feedback synced with music rhythms.
-            * 🎛️ **Studio Audio Lab**: 10-band hardware equalizer, bass boost, EBU R128 loudness analyzer, and volume normalizer.
-            * 📁 **Offline Local Library**: MediaStore scanner, Albums, Artists, Folders, Smart Playlists, and tag editor.
-            * ⬇️ **One-Click Song Downloader**: High-speed offline downloads with progress notifications.
-            * 🪟 **Desktop Widgets**: Aura (2x2), Bridge (4x2), and Dashboard (4x4) interactive widgets.
-            * 🔐 **Unique Release Signature**: Built and signed with Mahfuz Rahman's dedicated MOONWAVE release signature key.
-
-            ### 🤝 Attribution & Open Source Credits:
-            * Portions of the audio architecture, UI components, and streaming design are derived from **SpatialFlow** by **Shubham Karande** ([@MythicalSHUB](https://github.com/MythicalSHUB)) under the **Apache License 2.0**.
-            * Lyrics parsing utilities derived from **Gramophone** ([@AkaneTan](https://github.com/AkaneTan)) under **GPL-3.0**.
-            * All third-party libraries (AndroidX Media3, NewPipeExtractor, LRCLIB, Jaudiotagger, Coil, FFmpegKit) are gratefully acknowledged in accordance with their respective open-source licenses.
-
-            ### 📦 Download Assets:
-            - **[MOONWAVE-release.apk](dist/MOONWAVE-release.apk)** (Signed production release APK)
-            - **[MOONWAVE-debug.apk](dist/MOONWAVE-debug.apk)** (Developer debug APK)
+            Signed with the MOONWAVE release key configured in this repository's secrets.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

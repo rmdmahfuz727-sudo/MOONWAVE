@@ -1,68 +1,25 @@
 MOONWAVE
-Copyright © 2026 Mahfuz Rahman.
-All Rights Reserved Except Where Explicitly Licensed.
+Copyright © 2026 Mahfuz Rahman (https://github.com/rmdmahfuz727-sudo/MOONWAVE)
+
+Licensed under the GNU General Public License v3.0 (GPL-3.0). See LICENSE for the
+full license text.
 
 ===============================================================================
-                                NOTICE
+OPEN-SOURCE CREDITS & ASSET ATTRIBUTIONS
 ===============================================================================
 
-MOONWAVE is a premium hybrid online and offline Android music platform developed
-and maintained by Mahfuz Rahman (https://github.com/rmdmahfuz727-sudo).
+1. BitChord
+   Author: Kushagra Singh (https://github.com/kushagrasinghx/BitChord)
+   License: GNU General Public License v3.0 (GPL-3.0)
+   Core architecture, playback & DSP pipeline, and base Compose UI modules.
 
-This project incorporates, adapts, and builds upon code and architectural designs
-from open-source projects in full compliance with their respective licenses:
+2. Mochy Music
+   Author: realidkroo (https://github.com/realidkroo/mochy-music)
+   License: GNU General Public License v3.0 (GPL-3.0)
+   Home screen layout, full-bleed hero carousel, and collection UI design/assets.
 
-===============================================================================
-UPSTREAM ATTRIBUTIONS
-===============================================================================
-
-1. SpatialFlow
-   Copyright © 2026 Shubham Karande
-   Licensed under the Apache License, Version 2.0
-   https://github.com/MythicalSHUB/SpatialFlow
-   
-   Architectural design, NewPipe streaming integration, volume normalization,
-   and UI components are derived from the open-source SpatialFlow project.
-   Appropriate attribution to Shubham Karande and CodeTrio is gratefully acknowledged.
-
-2. Gramophone
-   Copyright © 2023-2024 AkaneTan
-   Licensed under the GNU General Public License v3.0 (GPL-3.0)
-   https://github.com/AkaneTan/Gramophone
-   
-   Synchronized lyrics parsing, LRC processing, and semantic lyric models
-   (`org.akanework.gramophone.logic.utils.*`) are included under GPL-3.0.
-
-3. LRCLIB
-   Copyright © 2023 tranxuanthang
-   https://github.com/tranxuanthang/lrclib
-   Lyrics database and API client integration.
+3. NewPipe Extractor
+   Team NewPipe — Licensed under GPL-3.0
 
 4. AndroidX Media3 / ExoPlayer
-   Copyright © The Android Open Source Project
-   Licensed under the Apache License, Version 2.0
-
-5. NewPipe Extractor
-   Copyright © Team NewPipe
-   Licensed under the GNU General Public License v3.0 (GPL-3.0)
-
-6. Jaudiotagger
-   Copyright © Paul Taylor
-   Licensed under the GNU Lesser General Public License (LGPL)
-
-7. Mochy Music
-   Copyright © 2024-2026 realidkroo
-   Licensed under the GNU General Public License v3.0 (GPL-3.0)
-   https://github.com/realidkroo/Mochy-Music
-   
-   UI interaction components, 3D tactile press physics, squircle superellipse
-   algorithms, glossy cover reflection mesh, and lyrics interlude pulsing
-   dots are adapted and inspired by Mochy Music.
-
-===============================================================================
-BRANDING & LOGO
-===============================================================================
-
-The MOONWAVE name, custom logo (crescent moon with soundwave emblem), branding,
-and visual identity are Copyright © 2026 Mahfuz Rahman.
-All rights reserved.
+   The Android Open Source Project — Licensed under Apache License 2.0
