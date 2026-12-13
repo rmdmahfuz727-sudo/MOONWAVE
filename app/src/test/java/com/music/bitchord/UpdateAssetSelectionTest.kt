@@ -43,6 +43,26 @@ class UpdateAssetSelectionTest {
     }
 
     @Test
+    fun `the release APK is preferred over the debug APK whatever the upload order`() {
+        // GitHub returns assets in upload order, and the MOONWAVE release
+        // publishes the debug build first. The update must still be the
+        // release build: the debug one carries a different signing key and
+        // cannot install over it.
+        val moonwave = Json.parseToJsonElement(
+            """
+            {"assets":[
+              {"name":"MOONWAVE-debug.apk","browser_download_url":"https://x/debug","state":"uploaded","size":10},
+              {"name":"MOONWAVE-release.apk","browser_download_url":"https://x/release","state":"uploaded","size":20},
+              {"name":"checksums.txt","browser_download_url":"https://x/sums","state":"uploaded","size":1}
+            ]}
+            """.trimIndent(),
+        ).jsonObject
+        val asset = AppUpdateChecker.selectUpdateApk(moonwave, listOf("arm64-v8a"), "MOONWAVE-")
+        assertEquals("MOONWAVE-release.apk", asset?.name)
+        assertEquals("https://x/release", asset?.url)
+    }
+
+    @Test
     fun `a different or unreadable package is refused, never thrown`() {
         assertEquals(true, AppUpdateChecker.isExpectedPackage("com.music.bitchord", "com.music.bitchord"))
         // A dev build offered the release APK.

@@ -157,9 +157,18 @@ object AppUpdateChecker {
             apks.firstOrNull { it.name.substringBeforeLast('.').endsWith("_$abi", ignoreCase = true) }
                 ?.let { return it }
         }
-        return apks.firstOrNull { asset ->
+        val universal = apks.filter { asset ->
             asset.name.substringBeforeLast('.').substringAfter(prefix).none { it == '_' }
         }
+        // A release also carries MOONWAVE-debug.apk, built with a different
+        // signing key. GitHub returns assets in upload order, which is not
+        // guaranteed to put the release first, so pick it by name. Anything
+        // that is not named as a debug build is a better fallback than one
+        // that is.
+        fun UpdateAsset.role(): String = name.substringBeforeLast('.').substringAfter(prefix).lowercase()
+        return universal.firstOrNull { "release" in it.role() }
+            ?: universal.firstOrNull { "debug" !in it.role() }
+            ?: universal.firstOrNull()
     }
 
     /**
