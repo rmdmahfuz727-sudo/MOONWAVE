@@ -30,6 +30,11 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The base image already ships platform-tools; asking for the legacy
+          # "tools" package makes sdkmanager fail, so install only what is
+          # actually needed here.
+          packages: "platform-tools"
 
       - name: Install Android 37 build prerequisites
         run: |
